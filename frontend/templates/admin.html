@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}后台管理 - AI 对比分析平台{% endblock %}
+
+{% block content %}
+<div class="bg-gray-700 text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-3xl font-bold mb-2">后台管理</h1>
+        <p class="text-gray-300">数据管理与爬虫控制</p>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" id="app">
+    <div class="grid md:grid-cols-2 gap-8">
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-xl font-bold mb-4">爬虫控制</h2>
+            <div class="space-y-4">
+                {% raw %}
+                <div v-for="cat in categories" :key="cat.name">
+                    <h3 class="font-semibold mb-2">{{ cat.display_name }}</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button v-for="(crawler, idx) in cat.crawlers" :key="idx"
+                                @click="triggerCrawler(cat.name, crawler)"
+                                :disabled="running[crawler]"
+                                class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50">
+                            <span v-if="running[crawler]" class="flex items-center">
+                                <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                运行中
+                            </span>
+                            <span v-else>{{ crawler }}</span>
+                        </button>
+                    </div>
+                </div>
+                {% endraw %}
+                <div class="pt-4 border-t">
+                    <button @click="triggerAllCrawlers"
+                            class="px-6 py-3 bg-gray-800 text-white rounded-lg hover:bg-gray-900">
+                        触发全部爬虫
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-xl font-bold mb-4">爬虫状态</h2>
+            <div v-if="statusLoading" class="text-center py-8">
+                <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-gray-500 border-t-transparent"></div>
+            </div>
+            <div v-else class="space-y-2">
+                {% raw %}
+                <div v-for="s in recentStatus" :key="s.id"
+                     class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div>
+                        <span class="font-medium">{{ s.source_type }}</span>
+                        <span class="text-sm text-gray-500 ml-2">{{ s.created_at }}</span>
+                    </div>
+                    <span :class="{
+                        'bg-green-100 text-green-800': s.status === 'success',
+                        'bg-red-100 text-red-800': s.status === 'failed',
+                        'bg-yellow-100 text-yellow-800': s.status === 'running',
+                        'bg-gray-100 text-gray-800': s.status === 'pending'
+                    }" class="px-3 py-1 rounded-full text-sm">
+                        {{ s.status }}
+                    </span>
+                </div>
+                {% endraw %}
+                <p v-if="recentStatus.length === 0" class="text-gray-500 text-center py-4">暂无状态记录</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-8 bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-bold mb-4">快速链接</h2>
+        <div class="grid md:grid-cols-4 gap-4">
+            <a href="/coding-plan" class="p-4 bg-purple-50 rounded-lg hover:bg-purple-100 text-center">
+                <div class="font-semibold text-purple-700">Coding Plan</div>
+                <div class="text-sm text-purple-500">查看对比</div>
+            </a>
+            <a href="/ai-ide" class="p-4 bg-blue-50 rounded-lg hover:bg-blue-100 text-center">
+                <div class="font-semibold text-blue-700">AI IDE</div>
+                <div class="text-sm text-blue-500">查看对比</div>
+            </a>
+            <a href="/llm" class="p-4 bg-green-50 rounded-lg hover:bg-green-100 text-center">
+                <div class="font-semibold text-green-700">AI 大模型</div>
+                <div class="text-sm text-green-500">查看对比</div>
+            </a>
+            <a href="/" class="p-4 bg-gray-50 rounded-lg hover:bg-gray-100 text-center">
+                <div class="font-semibold text-gray-700">返回首页</div>
+                <div class="text-sm text-gray-500">首页</div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script>
+    const { createApp, ref, onMounted } = Vue;
+
+    createApp({
+        setup() {
+            const categories = ref([
+                { name: 'coding_plan', display_name: 'Coding Plan', crawlers: ['glm', 'minimax', 'kimi', 'volcano', 'bailian', 'tencent'] },
+                { name: 'ai_ide', display_name: 'AI IDE', crawlers: ['trae', 'qoder', 'codebuddy'] },
+                { name: 'llm', display_name: 'LLM', crawlers: ['doubao', 'qwen', 'kimi'] }
+            ]);
+
+            const running = ref({});
+            const recentStatus = ref([]);
+            const statusLoading = ref(true);
+
+            const triggerCrawler = async (category, platform) => {
+                running.value[platform] = true;
+                try {
+                    await fetch('/api/admin/crawler/trigger', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ category, platform })
+                    });
+                    await loadStatus();
+                } catch (e) {
+                    console.error('Trigger failed:', e);
+                } finally {
+                    setTimeout(() => {
+                        running.value[platform] = false;
+                    }, 3000);
+                }
+            };
+
+            const triggerAllCrawlers = async () => {
+                for (const cat of categories.value) {
+                    for (const crawler of cat.crawlers) {
+                        await triggerCrawler(cat.name, crawler);
+                    }
+                }
+            };
+
+            const loadStatus = async () => {
+                try {
+                    const res = await fetch('/api/admin/crawler/status');
+                    const data = await res.json();
+                    recentStatus.value = data.recent;
+                } catch (e) {
+                    console.error('Failed to load status:', e);
+                } finally {
+                    statusLoading.value = false;
+                }
+            };
+
+            onMounted(() => {
+                loadStatus();
+                const interval = setInterval(loadStatus, 10000);
+            });
+
+            return { categories, running, recentStatus, statusLoading, triggerCrawler, triggerAllCrawlers };
+        }
+    }).mount('#app');
+</script>
+{% endblock %}

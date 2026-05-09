@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}AI 大模型对比 - AI 对比分析平台{% endblock %}
+
+{% block content %}
+<div class="bg-green-600 text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-3xl font-bold mb-2">AI 大模型对比</h1>
+        <p class="text-green-200">比较大语言模型服务</p>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" id="app">
+    <div v-if="loading" class="text-center py-20">
+        <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-green-500 border-t-transparent"></div>
+        <p class="mt-4 text-gray-600">加载中...</p>
+    </div>
+
+    <div v-else>
+        <div class="overflow-x-auto">
+            <table class="w-full bg-white rounded-lg shadow-lg">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="px-6 py-4 text-left font-semibold">提供商</th>
+                        <th class="px-6 py-4 text-left font-semibold">模型</th>
+                        <th class="px-6 py-4 text-left font-semibold">上下文</th>
+                        <th class="px-6 py-4 text-left font-semibold">输入价格</th>
+                        <th class="px-6 py-4 text-left font-semibold">输出价格</th>
+                        <th class="px-6 py-4 text-left font-semibold">API 文档</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% raw %}
+                    <tr v-for="p in platforms" :key="p.id" class="hover:bg-gray-50">
+                        <td class="px-6 py-4">
+                            <div class="font-semibold">{{ p.name }}</div>
+                            <a :href="p.website" target="_blank" class="text-sm text-green-600 hover:underline">官网 →</a>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div v-for="pr in p.providers" :key="pr.id" class="mb-1">
+                                <span class="font-medium">{{ pr.model_name }}</span>
+                                <span v-if="pr.model_type" class="ml-2 text-xs bg-gray-200 px-2 py-0.5 rounded">{{ pr.model_type }}</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div v-for="pr in p.providers" :key="pr.id" class="mb-1">
+                                <span v-if="pr.context_length">{{ pr.context_length.toLocaleString() }} tokens</span>
+                                <span v-else>-</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div v-for="pr in p.providers" :key="pr.id" class="mb-1">
+                                <span v-if="pr.pricing_input">¥{{ pr.pricing_input }}/千token</span>
+                                <span v-else>-</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div v-for="pr in p.providers" :key="pr.id" class="mb-1">
+                                <span v-if="pr.pricing_output">¥{{ pr.pricing_output }}/千token</span>
+                                <span v-else>-</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div v-for="pr in p.providers" :key="pr.id" class="mb-1">
+                                <a v-if="pr.api_docs_url" :href="pr.api_docs_url" target="_blank"
+                                   class="text-green-600 hover:text-green-800 text-sm">文档 →</a>
+                                <span v-else>-</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endraw %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script>
+    const { createApp, ref, onMounted } = Vue;
+
+    createApp({
+        setup() {
+            const platforms = ref([]);
+            const loading = ref(true);
+
+            onMounted(async () => {
+                try {
+                    const res = await fetch('/api/llm/comparison');
+                    const data = await res.json();
+                    platforms.value = data.platforms;
+                } catch (e) {
+                    console.error('Failed to load data:', e);
+                } finally {
+                    loading.value = false;
+                }
+            });
+
+            return { platforms, loading };
+        }
+    }).mount('#app');
+</script>
+{% endblock %}

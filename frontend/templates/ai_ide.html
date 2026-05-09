@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}AI IDE 对比 - AI 对比分析平台{% endblock %}
+
+{% block content %}
+<div class="bg-blue-600 text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-3xl font-bold mb-2">AI IDE 对比</h1>
+        <p class="text-blue-200">比较 AI 增强集成开发环境</p>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" id="app">
+    <div v-if="loading" class="text-center py-20">
+        <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent"></div>
+        <p class="mt-4 text-gray-600">加载中...</p>
+    </div>
+
+    <div v-else>
+        <div class="grid md:grid-cols-3 gap-6">
+            {% raw %}
+            <div v-for="p in platforms" :key="p.id" class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                <div class="p-6">
+                    <h3 class="text-xl font-bold mb-2">{{ p.name }}</h3>
+                    <p class="text-gray-600 text-sm mb-4">{{ p.description }}</p>
+
+                    <div v-for="product in p.products" :key="product.id" class="border-t pt-4 mt-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-semibold">{{ product.name }}</span>
+                            <span v-if="product.version" class="text-xs text-gray-500">v{{ product.version }}</span>
+                        </div>
+
+                        <div class="text-2xl font-bold text-blue-600 mb-2">
+                            <span v-if="product.price_monthly === 0">免费</span>
+                            <span v-else>¥{{ product.price_monthly }}/月</span>
+                        </div>
+
+                        <div class="text-sm text-gray-500 mb-2">
+                            {{ product.pricing_model === 'free' ? '完全免费' : product.pricing_model === 'freemium' ? '免费+付费' : '订阅制' }}
+                        </div>
+
+                        <p class="text-sm text-gray-600 mt-3">{{ product.description }}</p>
+
+                        <a v-if="product.website" :href="product.website" target="_blank"
+                           class="inline-block mt-3 text-blue-600 hover:text-blue-800 text-sm">
+                            访问官网 →
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endraw %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script>
+    const { createApp, ref, onMounted } = Vue;
+
+    createApp({
+        setup() {
+            const platforms = ref([]);
+            const loading = ref(true);
+
+            onMounted(async () => {
+                try {
+                    const res = await fetch('/api/ai-ide/comparison');
+                    const data = await res.json();
+                    platforms.value = data.platforms;
+                } catch (e) {
+                    console.error('Failed to load data:', e);
+                } finally {
+                    loading.value = false;
+                }
+            });
+
+            return { platforms, loading };
+        }
+    }).mount('#app');
+</script>
+{% endblock %}

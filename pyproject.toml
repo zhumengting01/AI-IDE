@@ -1,0 +1,45 @@
+[project]
+name = "ai-duibi"
+version = "1.0.0"
+description = "AI 产品对比分析平台"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "AI Duibi Team"}
+]
+keywords = ["ai", "comparison", "coding-plan", "ai-ide", "llm", "fastapi"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: FastAPI",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    "fastapi>=0.109.0",
+    "uvicorn[standard]>=0.27.0",
+    "sqlalchemy>=2.0.23",
+    "pydantic>=2.5.3",
+    "pydantic-settings>=2.1.0",
+    "requests>=2.31.0",
+    "beautifulsoup4>=4.12.2",
+    "lxml>=4.9.3",
+    "httpx>=0.25.2",
+    "fake-useragent>=1.4.0",
+    "apscheduler>=3.10.4",
+    "pandas>=2.1.4",
+    "openpyxl>=3.1.2",
+    "python-dateutil>=2.8.2",
+    "python-dotenv>=1.0.0",
+    "jinja2>=3.1.3",
+]
+
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["backend"]

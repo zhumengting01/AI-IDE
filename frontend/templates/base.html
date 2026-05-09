@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% raw %}{% block title %}AI 对比分析平台{% endblock %}{% endraw %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="/" class="text-xl font-bold text-gray-900">AI 对比平台</a>
+                    <div class="hidden md:flex ml-10 space-x-8">
+                        <a href="/coding-plan" class="text-gray-600 hover:text-gray-900 px-3 py-2">Coding Plan</a>
+                        <a href="/ai-ide" class="text-gray-600 hover:text-gray-900 px-3 py-2">AI IDE</a>
+                        <a href="/llm" class="text-gray-600 hover:text-gray-900 px-3 py-2">AI 大模型</a>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <a href="/admin" class="text-gray-600 hover:text-gray-900 px-3 py-2">后台管理</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-gray-800 text-white py-8 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-400">AI 对比分析平台 - 帮助你选择最适合的 AI 产品</p>
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
