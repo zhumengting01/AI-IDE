@@ -22,43 +22,43 @@ if os.path.exists(TEMPLATES_DIR):
 
     @app.get("/", response_class=HTMLResponse)
     async def root(request: Request):
-        return templates.TemplateResponse("index.html", {"request": request})
+        return templates.TemplateResponse(request=request, name="index.html")
 
     @app.get("/index.html", response_class=HTMLResponse)
     async def index(request: Request):
-        return templates.TemplateResponse("index.html", {"request": request})
+        return templates.TemplateResponse(request=request, name="index.html")
 
     @app.get("/coding-plan", response_class=HTMLResponse)
     async def coding_plan(request: Request):
-        return templates.TemplateResponse("coding_plan.html", {"request": request})
+        return templates.TemplateResponse(request=request, name="coding_plan.html")
 
     @app.get("/coding-plan.html", response_class=HTMLResponse)
     async def coding_plan_html(request: Request):
-        return templates.TemplateResponse("coding_plan.html", {"request": request})
+        return templates.TemplateResponse(request=request, name="coding_plan.html")
 
     @app.get("/ai-ide", response_class=HTMLResponse)
     async def ai_ide(request: Request):
-        return templates.TemplateResponse("ai_ide.html", {"request": request})
+        return templates.TemplateResponse(request=request, name="ai_ide.html")
 
     @app.get("/ai-ide.html", response_class=HTMLResponse)
     async def ai_ide_html(request: Request):
-        return templates.TemplateResponse("ai_ide.html", {"request": request})
+        return templates.TemplateResponse(request=request, name="ai_ide.html")
 
     @app.get("/llm", response_class=HTMLResponse)
     async def llm(request: Request):
-        return templates.TemplateResponse("llm.html", {"request": request})
+        return templates.TemplateResponse(request=request, name="llm.html")
 
     @app.get("/llm.html", response_class=HTMLResponse)
     async def llm_html(request: Request):
-        return templates.TemplateResponse("llm.html", {"request": request})
+        return templates.TemplateResponse(request=request, name="llm.html")
 
     @app.get("/admin", response_class=HTMLResponse)
     async def admin(request: Request):
-        return templates.TemplateResponse("admin.html", {"request": request})
+        return templates.TemplateResponse(request=request, name="admin.html")
 
     @app.get("/admin.html", response_class=HTMLResponse)
     async def admin_html(request: Request):
-        return templates.TemplateResponse("admin.html", {"request": request})
+        return templates.TemplateResponse(request=request, name="admin.html")
 
     static_dir = os.path.join(FRONTEND_DIR, "static")
     if os.path.exists(static_dir):
